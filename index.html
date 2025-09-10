@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Analysis Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1>Media Analysis</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" data-section="upload" class="nav-link active">📁 Upload Data</a></li>
+                <li><a href="#" data-section="dashboard" class="nav-link">📊 Dashboard</a></li>
+                <li><a href="#" data-section="sentiment" class="nav-link">😊 Sentiment</a></li>
+                <li><a href="#" data-section="publications" class="nav-link">📰 Publications</a></li>
+                <li><a href="#" data-section="spokespersons" class="nav-link">👥 Spokespersons</a></li>
+                <li><a href="#" data-section="keywords" class="nav-link">🔍 Keywords</a></li>
+                <li><a href="#" data-section="journalists" class="nav-link">✍️ Journalists</a></li>
+                <li><a href="#" data-section="clients" class="nav-link">🏢 Clients</a></li>
+                <li><a href="#" data-section="reports" class="nav-link">📋 Reports</a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section id="upload" class="content-section active">
+                <div class="section-header">
+                    <h2>Upload News Coverage Data</h2>
+                    <p>Upload your CSV file containing news coverage data for analysis</p>
+                </div>
+                
+                <div class="upload-area">
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="upload-icon">📁</div>
+                        <h3>Drop your CSV file here or click to browse</h3>
+                        <p>Supported format: CSV files only</p>
+                        <input type="file" id="csvFileInput" accept=".csv" style="display: none;">
+                        <button class="btn btn--primary" onclick="document.getElementById('csvFileInput').click()">Choose File</button>
+                    </div>
+                </div>
+
+                <button class="btn btn--secondary" id="loadSampleData">Load Sample Data</button>
+
+                <!-- Data Preview -->
+                <div id="dataPreview" class="data-preview hidden">
+                    <h3>Data Preview</h3>
+                    <div class="table-container">
+                        <table id="previewTable" class="data-table">
+                            <thead id="previewTableHead"></thead>
+                            <tbody id="previewTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Column Mapping -->
+                <div id="columnMapping" class="column-mapping hidden">
+                    <h3>Column Mapping</h3>
+                    <p>Map your CSV columns to the platform fields</p>
+                    <div class="mapping-grid" id="mappingGrid"></div>
+                    <button class="btn btn--primary" id="processData">Process Data</button>
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section">
+                <div class="section-header">
+                    <h2>Dashboard Overview</h2>
+                    <div class="dashboard-controls">
+                        <input type="date" id="startDate" class="form-control">
+                        <input type="date" id="endDate" class="form-control">
+                        <button class="btn btn--secondary" id="applyDateFilter">Apply Filter</button>
+                    </div>
+                </div>
+
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>Total Articles</h3>
+                        <div class="metric-value" id="totalArticles">0</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Average Sentiment</h3>
+                        <div class="metric-value" id="avgSentiment">0.0</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Top Publication</h3>
+                        <div class="metric-value" id="topPublication">-</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>Active Spokesperson</h3>
+                        <div class="metric-value" id="topSpokesperson">-</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="chart-container">
+                        <canvas id="sentimentOverTimeChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="publicationVolumeChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sentiment Analysis Section -->
+            <section id="sentiment" class="content-section">
+                <div class="section-header">
+                    <h2>Sentiment Analysis</h2>
+                    <p>Analyze sentiment patterns across your media coverage</p>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="chart-container">
+                        <h3>Sentiment Distribution</h3>
+                        <canvas id="sentimentDistChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Sentiment by Publication</h3>
+                        <canvas id="sentimentByPubChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="sentiment-details">
+                    <h3>Detailed Sentiment Analysis</h3>
+                    <div class="table-container">
+                        <table id="sentimentTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Publication</th>
+                                    <th>Headline</th>
+                                    <th>Sentiment</th>
+                                    <th>Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sentimentTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Publications Section -->
+            <section id="publications" class="content-section">
+                <div class="section-header">
+                    <h2>Publication Analysis</h2>
+                    <p>Analyze coverage patterns by publication</p>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="chart-container">
+                        <h3>Coverage Volume</h3>
+                        <canvas id="pubVolumeChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Publication Reach</h3>
+                        <canvas id="pubReachChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="publication-details">
+                    <h3>Publication Performance</h3>
+                    <div class="table-container">
+                        <table id="publicationTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Publication</th>
+                                    <th>Articles</th>
+                                    <th>Total Reach</th>
+                                    <th>Avg Sentiment</th>
+                                    <th>Top Journalist</th>
+                                </tr>
+                            </thead>
+                            <tbody id="publicationTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Spokespersons Section -->
+            <section id="spokespersons" class="content-section">
+                <div class="section-header">
+                    <h2>Spokesperson Analysis</h2>
+                    <p>Track spokesperson mentions and performance</p>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="chart-container">
+                        <h3>Spokesperson Mentions</h3>
+                        <canvas id="spokespersonChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Spokesperson Sentiment</h3>
+                        <canvas id="spokespersonSentimentChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="spokesperson-details">
+                    <h3>Spokesperson Performance</h3>
+                    <div class="table-container">
+                        <table id="spokespersonTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Spokesperson</th>
+                                    <th>Mentions</th>
+                                    <th>Avg Sentiment</th>
+                                    <th>Reach</th>
+                                    <th>Publications</th>
+                                </tr>
+                            </thead>
+                            <tbody id="spokespersonTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Keywords Section -->
+            <section id="keywords" class="content-section">
+                <div class="section-header">
+                    <h2>Keyword Analysis</h2>
+                    <p>Analyze keyword frequency and sentiment correlation</p>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="chart-container">
+                        <h3>Top Keywords</h3>
+                        <canvas id="keywordChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Keyword Sentiment</h3>
+                        <canvas id="keywordSentimentChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="keyword-details">
+                    <h3>Keyword Performance</h3>
+                    <div class="table-container">
+                        <table id="keywordTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Keyword</th>
+                                    <th>Frequency</th>
+                                    <th>Avg Sentiment</th>
+                                    <th>Articles</th>
+                                </tr>
+                            </thead>
+                            <tbody id="keywordTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Journalists Section -->
+            <section id="journalists" class="content-section">
+                <div class="section-header">
+                    <h2>Journalist Analysis</h2>
+                    <p>Track journalist activity and sentiment patterns</p>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="chart-container">
+                        <h3>Most Active Journalists</h3>
+                        <canvas id="journalistChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Journalist Sentiment Patterns</h3>
+                        <canvas id="journalistSentimentChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="journalist-details">
+                    <h3>Journalist Performance</h3>
+                    <div class="table-container">
+                        <table id="journalistTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Journalist</th>
+                                    <th>Articles</th>
+                                    <th>Avg Sentiment</th>
+                                    <th>Publications</th>
+                                    <th>Total Reach</th>
+                                </tr>
+                            </thead>
+                            <tbody id="journalistTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Clients Section -->
+            <section id="clients" class="content-section">
+                <div class="section-header">
+                    <h2>Client Analysis</h2>
+                    <p>Compare client coverage and performance</p>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="chart-container">
+                        <h3>Client Coverage Volume</h3>
+                        <canvas id="clientVolumeChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Client Sentiment Comparison</h3>
+                        <canvas id="clientSentimentChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="client-details">
+                    <h3>Client Performance</h3>
+                    <div class="table-container">
+                        <table id="clientTable" class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Articles</th>
+                                    <th>Avg Sentiment</th>
+                                    <th>Total Reach</th>
+                                    <th>Top Publication</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clientTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="content-section">
+                <div class="section-header">
+                    <h2>Reports & Export</h2>
+                    <p>Generate reports and export your analysis</p>
+                </div>
+
+                <div class="report-actions">
+                    <button class="btn btn--primary" id="exportCSV">Export Data as CSV</button>
+                    <button class="btn btn--secondary" id="printDashboard">Print Dashboard</button>
+                    <button class="btn btn--outline" id="generateSummary">Generate Summary Report</button>
+                </div>
+
+                <div class="summary-report" id="summaryReport">
+                    <h3>Analysis Summary</h3>
+                    <div id="summaryContent"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Processing data...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
