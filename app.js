@@ -180,10 +180,9 @@ class MediaAnalysisPlatform {
             this.showDataPreview(allSampleData);
             this.setupColumnMapping(Object.keys(allSampleData[0]));
             
-            // Auto-process the sample data since it's already in correct format
-            setTimeout(() => {
-                this.autoProcessSampleData();
-            }, 500);
+            // Auto-process the sample data after a short delay
+            await new Promise(resolve => setTimeout(resolve, 500));
+            this.autoProcessSampleData();
             
         } catch (error) {
             console.error('Error loading sample data:', error);
@@ -220,7 +219,8 @@ class MediaAnalysisPlatform {
                 // Process specific field types
                 switch (platformField) {
                     case 'date':
-                        processedRow[platformField] = new Date(value);
+                        const d = new Date(value);
+                        processedRow[platformField] = isNaN(d.getTime()) ? null : d;
                         break;
                     case 'sentiment_score':
                         processedRow[platformField] = parseFloat(value) || 0;
@@ -407,7 +407,8 @@ class MediaAnalysisPlatform {
                     // Process specific field types
                     switch (platformField) {
                         case 'date':
-                            processedRow[platformField] = new Date(value);
+                            const d = new Date(value);
+                            processedRow[platformField] = isNaN(d.getTime()) ? null : d;
                             break;
                         case 'sentiment_score':
                             processedRow[platformField] = parseFloat(value) || 0;
@@ -1314,7 +1315,8 @@ class MediaAnalysisPlatform {
         
         if (this.currentDateFilter.start || this.currentDateFilter.end) {
             data = data.filter(item => {
-                if (!item.date) return true;
+                // If a date filter is active, exclude items without a valid date.
+                if (!item.date) return false;
                 
                 const itemDate = item.date;
                 if (this.currentDateFilter.start && itemDate < this.currentDateFilter.start) return false;
