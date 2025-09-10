@@ -551,7 +551,6 @@ class MediaAnalysisPlatform {
                 },
                 scales: {
                     y: {
-                        beginAtZero: true,
                         title: {
                             display: true,
                             text: 'Sentiment Score'
